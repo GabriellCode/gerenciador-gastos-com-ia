@@ -31,8 +31,15 @@ finai.ai.gemini-model=gemini-2.5-flash
 ```
 *(Ou defina a variável de ambiente `GEMINI_API_KEY`.)*
 
-### 2. Iniciar tudo com 1 comando (Windows PowerShell)
+### 2. Iniciar tudo com 1 clique (Windows)
 
+Dê duplo clique em **`start-finai.bat`** (ou execute via PowerShell):
+
+```bat
+start-finai.bat
+```
+
+Ou via PowerShell:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start-finai.ps1
 ```
