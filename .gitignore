@@ -1,0 +1,35 @@
+# Secrets & Environment Variables (NEVER commit!)
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-secret.properties
+*.key
+*.pem
+
+# Runtime modular endpoint discovery
+.finai-runtime.json
+
+# Java / Maven / H2 local database
+backend/target/
+backend/data/
+*.class
+*.log
+*.jar
+!**/gradle-wrapper.jar
+
+# Node / React / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Auto GitHub Sites safety rules
+.no-github
+node_modules/
