@@ -7,7 +7,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Sparkles } from 'lucide-react';
 import type { ForecastPoint } from '../../types/finance';
 import { formatBRL, formatCompactBRL } from '../../utils/format';
 
@@ -17,47 +16,52 @@ interface Props {
 
 export function ForecastChart({ data }: Props) {
   return (
-    <div className="glass-panel rounded-2xl p-5">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-base font-semibold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-violet-400" />
-            Projeção de Despesas (IA)
-          </h3>
-          <p className="text-xs text-slate-400">
-            Histórico real comparado à curva projetada para os próximos 2 meses
-          </p>
-        </div>
+    <div className="surface-card rounded-xl p-5">
+      <div className="mb-4">
+        <h3 className="text-[15px] font-semibold text-[#111315]">Projeção de despesas</h3>
+        <p className="text-xs text-[#6B7078] mt-0.5">
+          Histórico mensal e estimativa para os próximos 2 meses
+        </p>
       </div>
 
-      <div className="h-[240px] w-full">
+      <div className="h-[225px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
             <defs>
-              <linearGradient id="forecastGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.02} />
+              <linearGradient id="forecastFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#2B4C7E" stopOpacity={0.14} />
+                <stop offset="95%" stopColor="#2B4C7E" stopOpacity={0.01} />
               </linearGradient>
-              <linearGradient id="actualGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.28} />
-                <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
+              <linearGradient id="actualFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#C83E3E" stopOpacity={0.14} />
+                <stop offset="95%" stopColor="#C83E3E" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={formatCompactBRL} tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="2 3" stroke="#ECECE8" vertical={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: '#6B7078', fontSize: 11 }}
+              axisLine={{ stroke: '#E6E6E2' }}
+              tickLine={false}
+            />
+            <YAxis
+              tickFormatter={formatCompactBRL}
+              tick={{ fill: '#6B7078', fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+            />
             <Tooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
                 const p = payload[0].payload as ForecastPoint;
                 return (
-                  <div className="rounded-xl bg-slate-950/95 border border-slate-700 px-3 py-2 text-xs shadow-xl">
-                    <p className="font-semibold text-white mb-1">{label}</p>
+                  <div className="rounded-lg bg-white border border-[#E2E2DC] px-3 py-2 text-xs shadow-lg">
+                    <p className="font-semibold text-[#111315] mb-1">{label}</p>
                     {p.actualExpense !== null && (
-                      <p className="text-rose-400 tabular-nums">Real: {formatBRL(p.actualExpense)}</p>
+                      <p className="text-[#C83E3E] tabular-nums">Real: {formatBRL(p.actualExpense)}</p>
                     )}
-                    <p className="text-violet-300 tabular-nums">
-                      {p.isForecast ? 'Previsão IA: ' : 'Tendência: '}
+                    <p className="text-[#2B4C7E] tabular-nums">
+                      {p.isForecast ? 'Estimativa: ' : 'Tendência: '}
                       {formatBRL(p.predictedExpense)}
                     </p>
                   </div>
@@ -67,19 +71,19 @@ export function ForecastChart({ data }: Props) {
             <Area
               type="monotone"
               dataKey="predictedExpense"
-              name="Tendência / Previsão IA"
-              stroke="#8b5cf6"
-              strokeWidth={2.2}
-              strokeDasharray="6 4"
-              fill="url(#forecastGrad)"
+              name="Estimativa"
+              stroke="#2B4C7E"
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              fill="url(#forecastFill)"
             />
             <Area
               type="monotone"
               dataKey="actualExpense"
-              name="Despesa Real"
-              stroke="#f43f5e"
-              strokeWidth={2.4}
-              fill="url(#actualGrad)"
+              name="Realizado"
+              stroke="#C83E3E"
+              strokeWidth={2}
+              fill="url(#actualFill)"
               connectNulls={false}
             />
           </AreaChart>

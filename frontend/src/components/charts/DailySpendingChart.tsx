@@ -23,50 +23,48 @@ export function DailySpendingChart({ data }: Props) {
       : 0;
 
   return (
-    <div className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col h-full">
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <div>
-          <h3 className="text-base font-semibold text-white">Ritmo Diário de Gastos</h3>
-          <p className="text-xs text-slate-400">
-            Média diária no período:{' '}
-            <span className="text-amber-300 font-semibold tabular-nums">
-              {formatBRL(avgDaily)}
-            </span>{' '}
-            ({nonZeroDays.length} dias com saída)
-          </p>
-        </div>
+    <div className="surface-card surface-card-hover rounded-xl p-5 flex flex-col h-full">
+      <div className="mb-4">
+        <h3 className="text-[15px] font-semibold text-[#111315]">Gastos por dia</h3>
+        <p className="text-xs text-[#6B7078] mt-0.5">
+          Média diária:{' '}
+          <span className="text-[#111315] font-semibold tabular-nums">
+            {formatBRL(avgDaily)}
+          </span>{' '}
+          · {nonZeroDays.length} {nonZeroDays.length === 1 ? 'dia' : 'dias'} com saída
+        </p>
       </div>
 
-      <div className="h-[220px] w-full">
+      <div className="h-[210px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.08)" vertical={false} />
+          <BarChart data={data} margin={{ top: 8, right: 6, left: -16, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="2 3" stroke="#ECECE8" vertical={false} />
             <XAxis
               dataKey="day"
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              axisLine={false}
+              tick={{ fill: '#6B7078', fontSize: 11 }}
+              axisLine={{ stroke: '#E6E6E2' }}
               tickLine={false}
               interval={1}
             />
             <YAxis
               tickFormatter={formatCompactBRL}
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
+              tick={{ fill: '#6B7078', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip
-              cursor={{ fill: 'rgba(148,163,184,0.06)' }}
+              cursor={{ fill: 'rgba(17,19,21,0.04)' }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const point = payload[0].payload as DailySpendingPoint;
                 return (
-                  <div className="rounded-xl bg-slate-950/95 border border-slate-700 px-3 py-2 text-xs shadow-xl">
-                    <p className="font-semibold text-slate-200">{formatDateBR(point.date)}</p>
-                    <p className="text-rose-400 font-semibold tabular-nums mt-1">
+                  <div className="rounded-lg bg-white border border-[#E2E2DC] px-3 py-2 text-xs shadow-lg">
+                    <p className="font-semibold text-[#111315]">{formatDateBR(point.date)}</p>
+                    <p className="text-[#C83E3E] font-medium tabular-nums mt-1">
                       Saídas: {formatBRL(point.expense)}
                     </p>
                     {point.income > 0 && (
-                      <p className="text-emerald-400 font-semibold tabular-nums">
+                      <p className="text-[#157F4B] font-medium tabular-nums">
                         Entradas: {formatBRL(point.income)}
                       </p>
                     )}
@@ -77,17 +75,17 @@ export function DailySpendingChart({ data }: Props) {
             {avgDaily > 0 && (
               <ReferenceLine
                 y={avgDaily}
-                stroke="#f59e0b"
-                strokeDasharray="4 4"
-                strokeOpacity={0.75}
+                stroke="#B45309"
+                strokeDasharray="3 3"
+                strokeOpacity={0.7}
               />
             )}
             <Bar
               dataKey="expense"
               name="Despesas"
-              fill="#38bdf8"
-              radius={[5, 5, 0, 0]}
-              maxBarSize={18}
+              fill="#2B4C7E"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={16}
             />
           </BarChart>
         </ResponsiveContainer>

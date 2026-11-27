@@ -1,15 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  Bot,
-  CheckCircle2,
-  Loader2,
-  RefreshCw,
-  Send,
-  Sparkles,
-  TrendingDown,
-  User,
-} from 'lucide-react';
+import { Loader2, RefreshCw, Send } from 'lucide-react';
 import type { AiDiagnosisResponse } from '../types/finance';
 import { api } from '../services/api';
 import { formatBRL } from '../utils/format';
@@ -22,14 +12,13 @@ interface Props {
 interface ChatMsg {
   role: 'user' | 'assistant';
   text: string;
-  model?: string;
 }
 
 const DEFAULT_PROMPTS = [
-  'Onde posso economizar pelo menos R$ 400 neste mês?',
-  'Avalie meus gastos segundo a regra 50/30/20',
-  'Quais categorias estão mais próximas de estourar o orçamento?',
-  'Qual a previsão de gastos para o próximo mês?',
+  'Onde estou gastando mais neste mês?',
+  'Como reduzir minhas despesas em 15%?',
+  'Avalie meus gastos na regra 50/30/20',
+  'Qual a previsão para o próximo mês?',
 ];
 
 function renderFormattedText(text: string) {
@@ -37,7 +26,7 @@ function renderFormattedText(text: string) {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
-        <strong key={idx} className="font-semibold text-white">
+        <strong key={idx} className="font-semibold text-[#111315]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -52,7 +41,7 @@ export function AiAdvisorView({ selectedMonth }: Props) {
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: 'assistant',
-      text: 'Olá! Sou o **FinAI** com **Google Gemini** conectado em tempo real às suas receitas, despesas e orçamentos. Pergunte qualquer coisa sobre suas finanças!',
+      text: 'Olá. Posso responder perguntas sobre seus lançamentos, categorias, orçamentos e projeções do mês selecionado.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -80,14 +69,11 @@ export function AiAdvisorView({ selectedMonth }: Props) {
     setSending(true);
     try {
       const res = await api.chatWithAi(content, selectedMonth);
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: res.reply, model: res.model },
-      ]);
+      setMessages((prev) => [...prev, { role: 'assistant', text: res.reply }]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', text: 'Não consegui consultar a IA agora. Tente novamente em instantes.' },
+        { role: 'assistant', text: 'Não foi possível concluir a análise agora. Tente novamente.' },
       ]);
     } finally {
       setSending(false);
@@ -95,62 +81,54 @@ export function AiAdvisorView({ selectedMonth }: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Executive AI Summary */}
-      <div className="glass-panel rounded-2xl p-6 bg-gradient-to-br from-violet-500/15 via-slate-900/90 to-indigo-500/10 border-violet-500/25">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-xl bg-violet-500/20 text-violet-300 border border-violet-500/30">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-white">Diagnóstico Executivo com Gemini IA</h2>
-              <p className="text-xs text-slate-400">
-                Motor ativo:{' '}
-                <span className="text-violet-300 font-semibold">
-                  {diagnosis?.modelName ?? 'Carregando...'}
-                </span>
-              </p>
-            </div>
+    <div className="space-y-5">
+      {/* Executive Summary */}
+      <div className="surface-card rounded-xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 className="text-[15px] font-semibold text-[#111315]">Resumo analítico do mês</h2>
+            <p className="text-xs text-[#6B7078] mt-0.5">
+              Leitura consolidada das suas entradas, saídas e limites
+            </p>
           </div>
 
           <button
             onClick={() => loadDiagnosis(true)}
             disabled={loadingDiag}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-violet-600/80 hover:bg-violet-500 text-xs font-semibold text-white transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#F2F2EE] border border-[#DCDCD6] text-xs font-medium text-[#111315] transition disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingDiag ? 'animate-spin' : ''}`} />
-            Regerar Análise IA
+            Atualizar análise
           </button>
         </div>
 
         {loadingDiag ? (
-          <div className="flex items-center gap-2.5 text-sm text-slate-300 py-4">
-            <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
-            Consultando Google Gemini com seu contexto financeiro real...
+          <div className="flex items-center gap-2 text-xs text-[#6B7078] py-3">
+            <Loader2 className="w-4 h-4 animate-spin text-[#111315]" />
+            Consolidando dados do período...
           </div>
         ) : (
           diagnosis && (
             <div className="space-y-4">
-              <p className="text-sm md:text-base text-slate-200 leading-relaxed">
+              <p className="text-sm text-[#2E3238] leading-relaxed">
                 {diagnosis.executiveSummary}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-4 py-3">
-                  <span className="text-xs text-slate-400 block">Saúde Financeira</span>
-                  <span className="text-xl font-bold text-emerald-400 tabular-nums">
+                <div className="rounded-lg bg-[#F7F7F5] border border-[#E6E6E2] px-4 py-3">
+                  <span className="text-[11px] text-[#6B7078] block">Índice financeiro</span>
+                  <span className="text-lg font-bold text-[#111315] tabular-nums">
                     {diagnosis.healthScore}/100
                   </span>
                 </div>
-                <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-4 py-3">
-                  <span className="text-xs text-slate-400 block">Previsão Próximo Mês</span>
-                  <span className="text-xl font-bold text-violet-300 tabular-nums">
+                <div className="rounded-lg bg-[#F7F7F5] border border-[#E6E6E2] px-4 py-3">
+                  <span className="text-[11px] text-[#6B7078] block">Previsão próximo mês</span>
+                  <span className="text-lg font-bold text-[#111315] tabular-nums">
                     {formatBRL(diagnosis.projectedNextMonthExpense)}
                   </span>
                 </div>
-                <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-4 py-3">
-                  <span className="text-xs text-slate-400 block">Potencial de Economia</span>
-                  <span className="text-xl font-bold text-amber-300 tabular-nums">
+                <div className="rounded-lg bg-[#F7F7F5] border border-[#E6E6E2] px-4 py-3">
+                  <span className="text-[11px] text-[#6B7078] block">Economia potencial</span>
+                  <span className="text-lg font-bold text-[#157F4B] tabular-nums">
                     {formatBRL(diagnosis.estimatedMonthlySavingsOpportunity)}/mês
                   </span>
                 </div>
@@ -160,68 +138,48 @@ export function AiAdvisorView({ selectedMonth }: Props) {
         )}
       </div>
 
-      {/* Main Grid: Chat + Insights & Forecast */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Gemini Chat */}
-        <div className="xl:col-span-7 glass-panel rounded-2xl flex flex-col h-[560px] overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Bot className="w-5 h-5 text-violet-400" />
-              <div>
-                <h3 className="text-sm font-semibold text-white">Chat com Consultor Gemini</h3>
-                <p className="text-[11px] text-slate-400">Respostas baseadas nos seus números reais</p>
-              </div>
+      {/* Chat + Forecast & Notes */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="xl:col-span-7 surface-card rounded-xl flex flex-col h-[540px] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#ECECE8] flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-[#111315]">Perguntas sobre suas finanças</h3>
+              <p className="text-[11px] text-[#6B7078]">Baseado nos lançamentos do mês selecionado</p>
             </div>
-            <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-              Online
-            </span>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          <div className="flex-1 overflow-y-auto p-5 space-y-3.5 bg-[#FAFAF8]">
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`flex items-start gap-3 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}
+                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`p-2 rounded-xl shrink-0 ${
+                  className={`max-w-[82%] rounded-xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-violet-500/20 text-violet-300'
+                      ? 'bg-[#111315] text-white'
+                      : 'bg-white border border-[#E6E6E2] text-[#2E3238]'
                   }`}
                 >
-                  {m.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-                </div>
-                <div
-                  className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
-                    m.role === 'user'
-                      ? 'bg-emerald-500/15 border border-emerald-500/25 text-white'
-                      : 'bg-slate-900/90 border border-slate-800 text-slate-200'
-                  }`}
-                >
-                  {renderFormattedText(m.text)}
-                  {m.model && (
-                    <div className="text-[10px] text-slate-500 mt-2">Respondido por {m.model}</div>
-                  )}
+                  {m.role === 'user' ? m.text : renderFormattedText(m.text)}
                 </div>
               </div>
             ))}
             {sending && (
-              <div className="flex items-center gap-2 text-xs text-violet-300">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Gemini está analisando suas finanças...
+              <div className="flex items-center gap-2 text-xs text-[#6B7078]">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Analisando seus dados...
               </div>
             )}
           </div>
 
-          {/* Prompt chips */}
-          <div className="px-4 py-2.5 border-t border-slate-800/70 flex flex-wrap gap-1.5">
+          <div className="px-4 py-2.5 border-t border-[#ECECE8] bg-white flex flex-wrap gap-1.5">
             {DEFAULT_PROMPTS.map((q) => (
               <button
                 key={q}
                 onClick={() => sendMessage(q)}
                 disabled={sending}
-                className="text-xs px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 whitespace-nowrap transition"
+                className="text-xs px-2.5 py-1 rounded-md bg-[#F7F7F5] hover:bg-[#ECECE6] border border-[#E6E6E2] text-[#42464D] transition cursor-pointer"
               >
                 {q}
               </button>
@@ -233,74 +191,65 @@ export function AiAdvisorView({ selectedMonth }: Props) {
               e.preventDefault();
               sendMessage();
             }}
-            className="p-4 border-t border-slate-800/80 flex gap-2"
+            className="p-3.5 border-t border-[#ECECE8] bg-white flex gap-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Pergunte ao Gemini sobre seus gastos, metas ou investimentos..."
-              className="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500"
+              placeholder="Escreva uma pergunta sobre seus gastos ou metas..."
+              className="flex-1 rounded-lg bg-[#F7F7F5] border border-[#E2E2DC] px-3.5 py-2 text-sm text-[#111315] placeholder:text-[#8A8F98] focus:bg-white focus:outline-none focus:border-[#111315]"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-sm font-semibold text-white transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#272B30] disabled:opacity-40 text-xs font-semibold text-white transition cursor-pointer"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-3.5 h-3.5" />
               Enviar
             </button>
           </form>
         </div>
 
-        {/* Right column: Forecast Chart + Insights */}
         <div className="xl:col-span-5 space-y-5">
           {diagnosis && <ForecastChart data={diagnosis.forecast} />}
 
-          <div className="glass-panel rounded-2xl p-5 space-y-3">
-            <h3 className="text-base font-semibold text-white">Alertas & Oportunidades</h3>
-            {diagnosis?.insights.map((ins) => (
-              <div
-                key={ins.id}
-                className={`rounded-xl p-3.5 border ${
-                  ins.severity === 'CRITICAL'
-                    ? 'bg-rose-500/10 border-rose-500/30'
-                    : ins.severity === 'WARNING'
-                    ? 'bg-amber-500/10 border-amber-500/30'
-                    : ins.severity === 'POSITIVE'
-                    ? 'bg-emerald-500/10 border-emerald-500/30'
-                    : 'bg-slate-900/80 border-slate-800'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    {ins.severity === 'POSITIVE' ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    ) : (
-                      <AlertCircle
-                        className={`w-4 h-4 shrink-0 ${
-                          ins.severity === 'CRITICAL'
-                            ? 'text-rose-400'
-                            : ins.severity === 'WARNING'
-                            ? 'text-amber-400'
-                            : 'text-sky-400'
-                        }`}
-                      />
+          <div className="surface-card rounded-xl p-5 space-y-3">
+            <h3 className="text-[15px] font-semibold text-[#111315]">Pontos de atenção</h3>
+            {!diagnosis || diagnosis.insights.length === 0 ? (
+              <p className="text-xs text-[#8A8F98]">
+                Adicione lançamentos e orçamentos para visualizar alertas personalizados.
+              </p>
+            ) : (
+              diagnosis.insights.map((ins) => (
+                <div
+                  key={ins.id}
+                  className="rounded-lg p-3.5 bg-[#FAFAF8] border border-[#E6E6E2] border-l-3"
+                  style={{
+                    borderLeftColor:
+                      ins.severity === 'CRITICAL'
+                        ? '#C83E3E'
+                        : ins.severity === 'WARNING'
+                        ? '#C98A2B'
+                        : ins.severity === 'POSITIVE'
+                        ? '#157F4B'
+                        : '#2B4C7E',
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#111315]">{ins.title}</span>
+                    {ins.potentialSavings > 0 && (
+                      <span className="text-[11px] font-semibold text-[#157F4B] tabular-nums shrink-0">
+                        -{formatBRL(ins.potentialSavings)}
+                      </span>
                     )}
-                    <span className="text-sm font-semibold text-white">{ins.title}</span>
                   </div>
-                  {ins.potentialSavings > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 shrink-0 tabular-nums">
-                      <TrendingDown className="w-3 h-3" />
-                      {formatBRL(ins.potentialSavings)}
-                    </span>
-                  )}
+                  <p className="text-xs text-[#52565E] mt-1 leading-relaxed">
+                    {ins.description}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
-                  {ins.description}
-                </p>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>

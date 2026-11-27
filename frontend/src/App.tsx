@@ -1,21 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
-  ArrowDownRight,
+  ArrowDownLeft,
+  ArrowRight,
   ArrowUpRight,
-  BrainCircuit,
   Calendar,
-  Coffee,
-  LayoutDashboard,
-  ListOrdered,
+  LayoutGrid,
+  List,
   Loader2,
+  MessageSquare,
   Plus,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
+  SlidersHorizontal,
+  Terminal,
 } from 'lucide-react';
 import type {
   AiDiagnosisResponse,
@@ -76,8 +71,8 @@ export function App() {
       setSummary(summaryRes);
       setTransactions(txRes);
       setQuickDiagnosis(diagRes);
-    } catch (e) {
-      setError('Não foi possível conectar ao backend Spring Boot. Verifique se o servidor foi iniciado.');
+    } catch {
+      setError('Não foi possível conectar ao servidor backend. Verifique se ele está em execução.');
     } finally {
       setLoading(false);
     }
@@ -108,37 +103,29 @@ export function App() {
       : transactions
   ).slice(0, 7);
 
-  const navItems: { id: TabId; label: string; icon: any; badge?: string }[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'transactions', label: 'Transações', icon: ListOrdered },
-    { id: 'budgets', label: 'Orçamentos', icon: Target },
-    { id: 'ai', label: 'Consultor IA', icon: BrainCircuit, badge: 'Gemini' },
-    { id: 'javelit', label: 'Javelit Studio', icon: Coffee, badge: 'Java' },
+  const navItems: { id: TabId; label: string; icon: any }[] = [
+    { id: 'dashboard', label: 'Visão geral', icon: LayoutGrid },
+    { id: 'transactions', label: 'Lançamentos', icon: List },
+    { id: 'budgets', label: 'Orçamentos', icon: SlidersHorizontal },
+    { id: 'ai', label: 'Assistente', icon: MessageSquare },
+    { id: 'javelit', label: 'Javelit', icon: Terminal },
   ];
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 flex">
-      {/* Subtle Ambient Background Gradients */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-emerald-500/8 blur-[120px]" />
-        <div className="absolute top-1/3 -right-40 w-[460px] h-[460px] rounded-full bg-violet-500/8 blur-[120px]" />
-      </div>
-
+    <div className="min-h-screen bg-[#F7F7F5] text-[#111315] flex">
       {/* Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-slate-800/80 bg-slate-950/75 backdrop-blur-xl z-20 sticky top-0 h-screen">
-        <div className="px-6 py-6 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <Wallet className="w-5 h-5 text-slate-950" />
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-[#E6E6E2] bg-white sticky top-0 h-screen">
+        <div className="px-5 py-5 border-b border-[#F0F0EC] flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-md bg-[#111315] text-white flex items-center justify-center font-display font-bold text-xs tracking-tight">
+            FA
           </div>
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-white leading-none">
-              Fin<span className="text-emerald-400">AI</span>
-            </h1>
-            <p className="text-[11px] text-slate-400 mt-1">Gestão Financeira IA</p>
+            <h1 className="text-sm font-bold text-[#111315] leading-none">FinAI</h1>
+            <p className="text-[11px] text-[#6B7078] mt-0.5">Controle financeiro</p>
           </div>
         </div>
 
-        <nav className="px-3 flex-1 space-y-1">
+        <nav className="px-3 py-4 flex-1 space-y-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -146,59 +133,30 @@ export function App() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-900/80 border border-transparent'
+                    ? 'bg-[#F2F2EE] text-[#111315] font-semibold'
+                    : 'text-[#52565E] hover:text-[#111315] hover:bg-[#F7F7F5]'
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  <Icon className="w-4 h-4" />
-                  {item.label}
-                </span>
-                {item.badge && (
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      item.badge === 'Gemini'
-                        ? 'bg-violet-500/20 text-violet-300'
-                        : 'bg-amber-500/20 text-amber-300'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
+                <Icon className={`w-4 h-4 ${active ? 'text-[#111315]' : 'text-[#8A8F98]'}`} />
+                {item.label}
               </button>
             );
           })}
         </nav>
 
-        {/* Stack Status Footer */}
-        <div className="p-4 m-3 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-2 text-xs">
-          <div className="font-semibold text-slate-300">Endereços Modulares</div>
-          <div className="flex items-center justify-between text-slate-400">
-            <span>Spring Boot API</span>
-            <span className="flex items-center gap-1.5 text-emerald-400 font-medium tabular-nums">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {systemStatus?.backendPort ? `:${systemStatus.backendPort}` : 'Online'}
+        {/* Minimal local ports footer */}
+        <div className="px-5 py-4 border-t border-[#F0F0EC] text-[11px] text-[#8A8F98] space-y-1 tabular-nums">
+          <div className="flex items-center justify-between">
+            <span>API</span>
+            <span className="text-[#52565E] font-medium">
+              {systemStatus?.backendPort ? `:${systemStatus.backendPort}` : '—'}
             </span>
           </div>
-          <div className="flex items-center justify-between text-slate-400">
-            <span>Google Gemini</span>
-            <span
-              className={`font-medium ${
-                systemStatus?.geminiConfigured ? 'text-violet-300' : 'text-amber-300'
-              }`}
-            >
-              {systemStatus?.geminiConfigured ? 'Ativo' : 'Local'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-slate-400">
-            <span>Javelit Studio</span>
-            <span
-              className={`font-medium tabular-nums ${
-                systemStatus?.javelitRunning ? 'text-amber-300' : 'text-slate-500'
-              }`}
-            >
+          <div className="flex items-center justify-between">
+            <span>Javelit</span>
+            <span className="text-[#52565E] font-medium">
               {systemStatus?.javelitRunning && systemStatus.javelitPort
                 ? `:${systemStatus.javelitPort}`
                 : 'Off'}
@@ -208,30 +166,31 @@ export function App() {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 z-10">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#060913]/85 backdrop-blur-xl px-5 lg:px-8 py-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold text-white">
+        <header className="sticky top-0 z-20 border-b border-[#E6E6E2] bg-white/95 backdrop-blur-xs px-5 lg:px-8 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 max-w-[1440px] mx-auto">
+            <div className="flex items-baseline gap-3">
+              <h2 className="text-lg font-semibold text-[#111315]">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h2>
-              <p className="text-xs text-slate-400">
-                {selectedMonth ? formatMonthLabel(selectedMonth) : 'Visão financeira inteligente'}
-              </p>
+              {selectedMonth && (
+                <span className="text-xs text-[#6B7078] hidden sm:inline">
+                  {formatMonthLabel(selectedMonth)}
+                </span>
+              )}
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
-              {/* Month Selector */}
+            <div className="flex items-center gap-2.5">
               <div className="relative flex items-center">
-                <Calendar className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                <Calendar className="w-3.5 h-3.5 text-[#6B7078] absolute left-2.5 pointer-events-none" />
                 <select
                   value={selectedMonth}
                   onChange={(e) => {
                     setSelectedCategory(null);
                     setSelectedMonth(e.target.value);
                   }}
-                  className="pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-medium text-slate-200 focus:outline-none focus:border-emerald-500"
+                  className="pl-8 pr-3 py-1.5 rounded-lg bg-[#F7F7F5] border border-[#E2E2DC] text-xs font-medium text-[#111315] focus:bg-white focus:outline-none focus:border-[#111315]"
                 >
                   {months.map((m) => (
                     <option key={m} value={m}>
@@ -243,26 +202,26 @@ export function App() {
 
               <button
                 onClick={openNewModal}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#111315] hover:bg-[#272B30] text-white font-semibold text-xs transition cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                Novo Lançamento
+                <Plus className="w-3.5 h-3.5" />
+                Novo lançamento
               </button>
             </div>
           </div>
 
           {/* Mobile Nav */}
-          <div className="flex lg:hidden gap-1.5 mt-3 overflow-x-auto pb-1">
+          <div className="flex lg:hidden gap-1 mt-3 overflow-x-auto pb-0.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
                     activeTab === item.id
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-slate-900 text-slate-400'
+                      ? 'bg-[#111315] text-white'
+                      : 'bg-[#F2F2EE] text-[#52565E]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -274,18 +233,18 @@ export function App() {
         </header>
 
         {/* Page Body */}
-        <main className="p-5 lg:p-8 flex-1 max-w-[1520px] w-full mx-auto">
+        <main className="p-5 lg:p-8 flex-1 max-w-[1440px] w-full mx-auto">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-28 gap-3 text-slate-400">
-              <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-              <p className="text-sm">Carregando inteligência financeira...</p>
+            <div className="flex flex-col items-center justify-center py-28 gap-2.5 text-[#6B7078]">
+              <Loader2 className="w-6 h-6 animate-spin text-[#111315]" />
+              <p className="text-xs">Carregando dados...</p>
             </div>
           ) : error ? (
-            <div className="glass-panel rounded-2xl p-8 text-center max-w-lg mx-auto my-12 border-rose-500/30">
-              <p className="text-rose-300 font-semibold mb-2">{error}</p>
+            <div className="surface-card rounded-xl p-8 text-center max-w-md mx-auto my-12">
+              <p className="text-sm text-[#C83E3E] font-medium mb-3">{error}</p>
               <button
                 onClick={() => loadData(selectedMonth)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                className="px-4 py-2 rounded-lg bg-[#111315] text-xs font-semibold text-white cursor-pointer"
               >
                 Tentar novamente
               </button>
@@ -294,134 +253,97 @@ export function App() {
             summary && (
               <>
                 {activeTab === 'dashboard' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    {/* KPI Cards */}
+                  <div className="space-y-5">
+                    {/* KPI Row */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                      {/* Net Balance */}
-                      <div className="glass-panel glass-panel-hover rounded-2xl p-5">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
-                          <span>Saldo Líquido</span>
-                          <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
-                            <Wallet className="w-4 h-4" />
-                          </span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-white tabular-nums">
+                      <div className="surface-card surface-card-hover rounded-xl p-5">
+                        <span className="text-xs font-medium text-[#6B7078]">Saldo do mês</span>
+                        <div className="text-2xl font-bold text-[#111315] tabular-nums mt-2">
                           {formatBRL(summary.netBalance)}
                         </div>
-                        <div className="mt-2 flex items-center gap-1.5 text-xs">
-                          <span className="text-emerald-400 font-semibold tabular-nums">
+                        <div className="mt-2 text-xs text-[#6B7078] tabular-nums">
+                          Poupança:{' '}
+                          <span className="font-semibold text-[#111315]">
                             {summary.savingsRate.toFixed(1)}%
                           </span>
-                          <span className="text-slate-400">de taxa de economia</span>
                         </div>
                       </div>
 
-                      {/* Income */}
-                      <div className="glass-panel glass-panel-hover rounded-2xl p-5">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
-                          <span>Receitas do Mês</span>
-                          <span className="p-2 rounded-xl bg-teal-500/15 text-teal-400">
-                            <TrendingUp className="w-4 h-4" />
-                          </span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-emerald-400 tabular-nums">
+                      <div className="surface-card surface-card-hover rounded-xl p-5">
+                        <span className="text-xs font-medium text-[#6B7078]">Receitas</span>
+                        <div className="text-2xl font-bold text-[#157F4B] tabular-nums mt-2">
                           {formatBRL(summary.totalIncome)}
                         </div>
-                        <div className="mt-2 flex items-center gap-1 text-xs">
+                        <div className="mt-2 text-xs text-[#6B7078] tabular-nums">
                           <span
-                            className={`font-semibold tabular-nums ${
-                              summary.incomeChangePercent >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                            className={`font-semibold ${
+                              summary.incomeChangePercent >= 0 ? 'text-[#157F4B]' : 'text-[#C83E3E]'
                             }`}
                           >
                             {summary.incomeChangePercent >= 0 ? '+' : ''}
                             {summary.incomeChangePercent.toFixed(1)}%
-                          </span>
-                          <span className="text-slate-400">vs mês anterior</span>
+                          </span>{' '}
+                          vs mês anterior
                         </div>
                       </div>
 
-                      {/* Expenses */}
-                      <div className="glass-panel glass-panel-hover rounded-2xl p-5">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
-                          <span>Despesas do Mês</span>
-                          <span className="p-2 rounded-xl bg-rose-500/15 text-rose-400">
-                            <TrendingDown className="w-4 h-4" />
-                          </span>
-                        </div>
-                        <div className="text-2xl font-extrabold text-rose-400 tabular-nums">
+                      <div className="surface-card surface-card-hover rounded-xl p-5">
+                        <span className="text-xs font-medium text-[#6B7078]">Despesas</span>
+                        <div className="text-2xl font-bold text-[#C83E3E] tabular-nums mt-2">
                           {formatBRL(summary.totalExpense)}
                         </div>
-                        <div className="mt-2 flex items-center gap-1 text-xs">
+                        <div className="mt-2 text-xs text-[#6B7078] tabular-nums">
                           <span
-                            className={`font-semibold tabular-nums ${
-                              summary.expenseChangePercent <= 0 ? 'text-emerald-400' : 'text-rose-400'
+                            className={`font-semibold ${
+                              summary.expenseChangePercent <= 0 ? 'text-[#157F4B]' : 'text-[#C83E3E]'
                             }`}
                           >
                             {summary.expenseChangePercent >= 0 ? '+' : ''}
                             {summary.expenseChangePercent.toFixed(1)}%
-                          </span>
-                          <span className="text-slate-400">vs mês anterior</span>
+                          </span>{' '}
+                          vs mês anterior
                         </div>
                       </div>
 
-                      {/* Financial Health Score */}
-                      <div className="glass-panel glass-panel-hover rounded-2xl p-5">
-                        <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
-                          <span>Saúde Financeira IA</span>
-                          <span className="p-2 rounded-xl bg-violet-500/15 text-violet-400">
-                            <ShieldCheck className="w-4 h-4" />
-                          </span>
-                        </div>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-2xl font-extrabold text-white tabular-nums">
-                            {summary.financialHealthScore}
-                          </span>
-                          <span className="text-xs text-slate-400">/ 100</span>
-                          <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300">
+                      <div className="surface-card surface-card-hover rounded-xl p-5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-[#6B7078]">Índice financeiro</span>
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F2F2EE] text-[#42464D]">
                             {summary.healthLabel}
                           </span>
                         </div>
-                        <div className="mt-3 h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="flex items-baseline gap-1 mt-2">
+                          <span className="text-2xl font-bold text-[#111315] tabular-nums">
+                            {summary.financialHealthScore}
+                          </span>
+                          <span className="text-xs text-[#8A8F98]">/ 100</span>
+                        </div>
+                        <div className="mt-3 h-1.5 rounded-full bg-[#EFEFEB] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-700"
+                            className="h-full rounded-full bg-[#111315] transition-all duration-500"
                             style={{ width: `${summary.financialHealthScore}%` }}
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* Quick AI Banner */}
+                    {/* Clean Editorial Summary Bar */}
                     {quickDiagnosis && (
-                      <div className="glass-panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 border-violet-500/25 bg-gradient-to-r from-violet-500/10 via-slate-900/80 to-emerald-500/10">
-                        <div className="flex items-start gap-3">
-                          <div className="p-2 rounded-xl bg-violet-500/20 text-violet-300 shrink-0 mt-0.5">
-                            <Sparkles className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold uppercase tracking-wider text-violet-300">
-                              Insight Inteligente FinAI
-                            </div>
-                            <p className="text-sm text-slate-200 mt-0.5 leading-relaxed">
-                              {quickDiagnosis.executiveSummary}
-                            </p>
-                          </div>
-                        </div>
+                      <div className="surface-card rounded-xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-3 border-l-[#111315]">
+                        <p className="text-xs md:text-sm text-[#42464D] leading-relaxed">
+                          {quickDiagnosis.executiveSummary}
+                        </p>
                         <button
                           onClick={() => setActiveTab('ai')}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white whitespace-nowrap transition shrink-0"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111315] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          <BrainCircuit className="w-4 h-4" />
-                          Conversar com Gemini
+                          Abrir assistente
+                          <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     )}
 
-                    {/* Primary Charts Row */}
+                    {/* Primary Charts */}
                     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
                       <div className="xl:col-span-7">
                         <CashflowChart data={summary.monthlySeries} />
@@ -435,7 +357,7 @@ export function App() {
                       </div>
                     </div>
 
-                    {/* Secondary Charts & Recent Transactions */}
+                    {/* Secondary Row */}
                     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
                       <div className="xl:col-span-5">
                         <DailySpendingChart data={summary.dailySpending} />
@@ -443,88 +365,89 @@ export function App() {
                       <div className="xl:col-span-3">
                         <PaymentBreakdownCard data={summary.paymentBreakdown} />
                       </div>
-                      <div className="xl:col-span-4 glass-panel rounded-2xl p-5 flex flex-col">
+                      <div className="xl:col-span-4 surface-card rounded-xl p-5 flex flex-col">
                         <div className="flex items-center justify-between mb-4">
                           <div>
-                            <h3 className="text-base font-semibold text-white">
+                            <h3 className="text-[15px] font-semibold text-[#111315]">
                               {selectedCategory
                                 ? `Lançamentos: ${selectedCategory}`
-                                : 'Últimos Lançamentos'}
+                                : 'Últimos lançamentos'}
                             </h3>
-                            <p className="text-xs text-slate-400">
-                              {summary.transactionCount} registros no mês
+                            <p className="text-xs text-[#6B7078] mt-0.5">
+                              {summary.transactionCount}{' '}
+                              {summary.transactionCount === 1 ? 'registro' : 'registros'} no mês
                             </p>
                           </div>
                           <button
                             onClick={() => setActiveTab('transactions')}
-                            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition"
+                            className="text-xs font-medium text-[#111315] hover:underline cursor-pointer"
                           >
                             Ver todos
                           </button>
                         </div>
 
-                        <div className="space-y-2.5 flex-1">
+                        <div className="space-y-1.5 flex-1">
                           {visibleRecentTx.length === 0 ? (
                             <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center gap-3 py-6">
-                              <p className="text-xs text-slate-400 max-w-[220px]">
-                                Nenhum lançamento registrado ainda. Adicione sua primeira receita ou despesa!
+                              <p className="text-xs text-[#6B7078] max-w-[220px]">
+                                Nenhum lançamento registrado ainda. Comece adicionando uma entrada ou despesa.
                               </p>
                               <button
                                 onClick={openNewModal}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#111315] hover:bg-[#272B30] text-white text-xs font-semibold transition cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" />
-                                Adicionar Lançamento
+                                Adicionar lançamento
                               </button>
                             </div>
                           ) : (
                             visibleRecentTx.map((tx) => (
-                            <div
-                              key={tx.id}
-                              onClick={() => openEditModal(tx)}
-                              className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800/70 cursor-pointer transition"
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
+                              <div
+                                key={tx.id}
+                                onClick={() => openEditModal(tx)}
+                                className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg hover:bg-[#F7F7F5] cursor-pointer transition"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`p-1.5 rounded-md shrink-0 ${
+                                      tx.type === 'INCOME'
+                                        ? 'bg-[#ECFDF3] text-[#157F4B]'
+                                        : 'bg-[#FEF2F2] text-[#C83E3E]'
+                                    }`}
+                                  >
+                                    {tx.type === 'INCOME' ? (
+                                      <ArrowUpRight className="w-3.5 h-3.5" />
+                                    ) : (
+                                      <ArrowDownLeft className="w-3.5 h-3.5" />
+                                    )}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-medium text-[#111315] truncate">
+                                      {tx.description}
+                                    </p>
+                                    <p className="text-[11px] text-[#6B7078] flex items-center gap-1.5">
+                                      <span
+                                        className="w-1.5 h-1.5 rounded-full"
+                                        style={{ backgroundColor: getCategoryColor(tx.category) }}
+                                      />
+                                      {tx.category} · {formatDateBR(tx.date)}
+                                    </p>
+                                  </div>
+                                </div>
                                 <span
-                                  className={`p-1.5 rounded-lg shrink-0 ${
-                                    tx.type === 'INCOME'
-                                      ? 'bg-emerald-500/15 text-emerald-400'
-                                      : 'bg-rose-500/15 text-rose-400'
+                                  className={`text-xs font-semibold tabular-nums shrink-0 ${
+                                    tx.type === 'INCOME' ? 'text-[#157F4B]' : 'text-[#111315]'
                                   }`}
                                 >
-                                  {tx.type === 'INCOME' ? (
-                                    <ArrowUpRight className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <ArrowDownRight className="w-3.5 h-3.5" />
-                                  )}
+                                  {tx.type === 'INCOME' ? '+' : '-'} {formatBRL(tx.amount)}
                                 </span>
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-white truncate">
-                                    {tx.description}
-                                  </p>
-                                  <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                                    <span
-                                      className="w-1.5 h-1.5 rounded-full"
-                                      style={{ backgroundColor: getCategoryColor(tx.category) }}
-                                    />
-                                    {tx.category} • {formatDateBR(tx.date)}
-                                  </p>
-                                </div>
                               </div>
-                              <span
-                                className={`text-xs font-bold tabular-nums shrink-0 ${
-                                  tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-300'
-                                }`}
-                              >
-                                {tx.type === 'INCOME' ? '+' : '-'} {formatBRL(tx.amount)}
-                              </span>
-                            </div>
-                          ))
+                            ))
                           )}
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {activeTab === 'transactions' && (

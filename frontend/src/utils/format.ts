@@ -56,20 +56,21 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   DINHEIRO: 'Dinheiro',
 };
 
+// Sóbria paleta editorial para categorias
 export const CATEGORY_COLORS: Record<string, string> = {
-  Moradia: '#6366f1',
-  Alimentação: '#10b981',
-  Transporte: '#06b6d4',
-  Lazer: '#f59e0b',
-  Saúde: '#ec4899',
-  Educação: '#8b5cf6',
-  Assinaturas: '#f97316',
-  Compras: '#f43f5e',
-  Salário: '#22c55e',
-  Freelance: '#14b8a6',
-  Investimentos: '#3b82f6',
-  Outros: '#64748b',
+  Moradia: '#2B4C7E',
+  Alimentação: '#1E7A55',
+  Transporte: '#2F7D8E',
+  Lazer: '#C98A2B',
+  Saúde: '#B6466B',
+  Educação: '#5C5499',
+  Assinaturas: '#C46233',
+  Compras: '#C83E3E',
+  Salário: '#157F4B',
+  Freelance: '#256D6A',
+  Investimentos: '#2563EB',
+  Outros: '#71717A',
 };
 
 export const getCategoryColor = (category: string): string =>
-  CATEGORY_COLORS[category] ?? '#64748b';
+  CATEGORY_COLORS[category] ?? '#71717A';

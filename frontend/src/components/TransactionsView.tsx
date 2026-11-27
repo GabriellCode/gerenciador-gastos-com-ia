@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowDownRight,
+  ArrowDownLeft,
   ArrowUpRight,
   Download,
   Pencil,
   Repeat,
   Search,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type { Transaction } from '../types/finance';
@@ -70,35 +69,34 @@ export function TransactionsView({
   );
 
   return (
-    <div className="space-y-5">
-      {/* Filter Toolbar */}
-      <div className="glass-panel rounded-2xl p-4 flex flex-wrap items-center gap-3 justify-between">
-        <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+    <div className="space-y-4">
+      <div className="surface-card rounded-xl p-4 flex flex-wrap items-center gap-3 justify-between">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8A8F98] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar descrição, categoria ou nota..."
-              className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+              placeholder="Buscar por descrição, categoria ou nota..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F7F7F5] border border-[#E2E2DC] text-sm text-[#111315] placeholder:text-[#8A8F98] focus:bg-white focus:outline-none focus:border-[#111315]"
             />
           </div>
 
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
+            className="rounded-lg bg-white border border-[#E2E2DC] px-3 py-2 text-xs font-medium text-[#111315] focus:outline-none focus:border-[#111315]"
           >
             <option value="ALL">Todos os tipos</option>
-            <option value="EXPENSE">Somente Despesas</option>
-            <option value="INCOME">Somente Receitas</option>
+            <option value="EXPENSE">Despesas</option>
+            <option value="INCOME">Receitas</option>
           </select>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
+            className="rounded-lg bg-white border border-[#E2E2DC] px-3 py-2 text-xs font-medium text-[#111315] focus:outline-none focus:border-[#111315]"
           >
             <option value="ALL">Todas as categorias</option>
             {allCategories.map((c) => (
@@ -109,14 +107,14 @@ export function TransactionsView({
           </select>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <div className="text-right">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
-              Saldo Filtrado ({filtered.length})
+            <span className="text-[11px] text-[#6B7078] block">
+              Saldo ({filtered.length})
             </span>
             <span
-              className={`text-sm font-bold tabular-nums ${
-                filteredTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              className={`text-sm font-semibold tabular-nums ${
+                filteredTotal >= 0 ? 'text-[#157F4B]' : 'text-[#C83E3E]'
               }`}
             >
               {formatBRL(filteredTotal)}
@@ -125,7 +123,7 @@ export function TransactionsView({
 
           <a
             href={api.getCsvExportUrl(selectedMonth)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#F2F2EE] border border-[#DCDCD6] text-xs font-semibold text-[#111315] transition"
           >
             <Download className="w-3.5 h-3.5" />
             Exportar CSV
@@ -133,80 +131,65 @@ export function TransactionsView({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="glass-panel rounded-2xl overflow-hidden">
+      <div className="surface-card rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-800/80 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/50">
-                <th className="py-3.5 px-4">Data</th>
-                <th className="py-3.5 px-4">Descrição</th>
-                <th className="py-3.5 px-4">Categoria</th>
-                <th className="py-3.5 px-4">Pagamento</th>
-                <th className="py-3.5 px-4 text-right">Valor</th>
-                <th className="py-3.5 px-4 text-right">Ações</th>
+              <tr className="border-b border-[#ECECE8] text-[11px] font-semibold uppercase tracking-wider text-[#6B7078] bg-[#FAFAF8]">
+                <th className="py-3 px-4">Data</th>
+                <th className="py-3 px-4">Descrição</th>
+                <th className="py-3 px-4">Categoria</th>
+                <th className="py-3 px-4">Pagamento</th>
+                <th className="py-3 px-4 text-right">Valor</th>
+                <th className="py-3 px-4 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-sm">
+            <tbody className="divide-y divide-[#F0F0EC] text-sm">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-500">
-                    Nenhum lançamento encontrado para os filtros selecionados.
+                  <td colSpan={6} className="py-14 text-center text-xs text-[#8A8F98]">
+                    Nenhum lançamento encontrado neste período.
                   </td>
                 </tr>
               ) : (
                 filtered.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-slate-800/35 transition">
-                    <td className="py-3.5 px-4 text-slate-400 tabular-nums whitespace-nowrap">
+                  <tr key={tx.id} className="hover:bg-[#FAFAF8] transition">
+                    <td className="py-3 px-4 text-xs text-[#6B7078] tabular-nums whitespace-nowrap">
                       {formatDateBR(tx.date)}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2.5">
                         <span
-                          className={`p-1.5 rounded-lg ${
+                          className={`p-1.5 rounded-md ${
                             tx.type === 'INCOME'
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : 'bg-rose-500/15 text-rose-400'
+                              ? 'bg-[#ECFDF3] text-[#157F4B]'
+                              : 'bg-[#FEF2F2] text-[#C83E3E]'
                           }`}
                         >
                           {tx.type === 'INCOME' ? (
                             <ArrowUpRight className="w-3.5 h-3.5" />
                           ) : (
-                            <ArrowDownRight className="w-3.5 h-3.5" />
+                            <ArrowDownLeft className="w-3.5 h-3.5" />
                           )}
                         </span>
                         <div>
-                          <div className="font-medium text-white flex items-center gap-1.5">
+                          <div className="font-medium text-[#111315] text-sm flex items-center gap-1.5">
                             {tx.description}
                             {tx.recurring && (
-                              <span
-                                title="Recorrente"
-                                className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300"
-                              >
-                                <Repeat className="w-2.5 h-2.5 mr-0.5" />
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F2F2EE] text-[#52565E]">
+                                <Repeat className="w-2.5 h-2.5" />
                                 Fixo
-                              </span>
-                            )}
-                            {tx.aiCategorized && (
-                              <span
-                                title="Categorizado por IA"
-                                className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-300"
-                              >
-                                <Sparkles className="w-2.5 h-2.5 mr-0.5" />
-                                IA
                               </span>
                             )}
                           </div>
                           {tx.notes && (
-                            <p className="text-xs text-slate-500">{tx.notes}</p>
+                            <p className="text-xs text-[#8A8F98]">{tx.notes}</p>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span
-                        className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-200"
-                      >
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md bg-[#F7F7F5] border border-[#E6E6E2] text-[#111315]">
                         <span
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: getCategoryColor(tx.category) }}
@@ -214,31 +197,31 @@ export function TransactionsView({
                         {tx.category}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-[#6B7078] whitespace-nowrap">
                       {PAYMENT_METHOD_LABELS[tx.paymentMethod] ?? tx.paymentMethod}
                     </td>
                     <td
-                      className={`py-3.5 px-4 text-right font-semibold tabular-nums whitespace-nowrap ${
-                        tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-300'
+                      className={`py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap text-sm ${
+                        tx.type === 'INCOME' ? 'text-[#157F4B]' : 'text-[#111315]'
                       }`}
                     >
                       {tx.type === 'INCOME' ? '+' : '-'} {formatBRL(tx.amount)}
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           onClick={() => onEdit(tx)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                          className="p-1.5 rounded-md text-[#6B7078] hover:text-[#111315] hover:bg-[#F2F2EE] transition cursor-pointer"
                           title="Editar"
                         >
-                          <Pencil className="w-4 h-4" />
+                          <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => tx.id && onDelete(tx.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                          className="p-1.5 rounded-md text-[#6B7078] hover:text-[#C83E3E] hover:bg-[#FEF2F2] transition cursor-pointer"
                           title="Excluir"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </td>

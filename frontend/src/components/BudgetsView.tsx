@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, PiggyBank, Plus, Save, Sliders, Trash2 } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react';
 import type { BudgetStatus, DashboardSummary } from '../types/finance';
 import { EXPENSE_CATEGORIES, formatBRL, getCategoryColor } from '../utils/format';
 import { api } from '../services/api';
@@ -54,16 +54,16 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
   const variableSavingsYearly = variableSavingsMonthly * 12;
 
   return (
-    <div className="space-y-6">
-      {/* Add User's Own Category Budget */}
+    <div className="space-y-5">
+      {/* Add Category Budget */}
       <form
         onSubmit={handleCreateBudget}
-        className="glass-panel rounded-2xl p-5 flex flex-wrap items-end gap-3 justify-between"
+        className="surface-card rounded-xl p-5 flex flex-wrap items-end gap-3 justify-between"
       >
         <div>
-          <h3 className="text-base font-semibold text-white">Definir Orçamento por Categoria</h3>
-          <p className="text-xs text-slate-400">
-            Configure os limites mensais de acordo com a sua realidade financeira
+          <h3 className="text-[15px] font-semibold text-[#111315]">Novo limite mensal</h3>
+          <p className="text-xs text-[#6B7078] mt-0.5">
+            Defina o teto de gastos por categoria para acompanhar seu mês
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
           <select
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            className="rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+            className="rounded-lg bg-white border border-[#DCDCD6] px-3 py-2 text-sm text-[#111315] focus:outline-none focus:border-[#111315]"
           >
             {EXPENSE_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -88,36 +88,31 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
             value={newLimit}
             onChange={(e) => setNewLimit(e.target.value)}
             placeholder="Limite mensal (R$)"
-            className="w-44 rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-emerald-500"
+            className="w-44 rounded-lg bg-white border border-[#DCDCD6] px-3 py-2 text-sm text-[#111315] tabular-nums focus:outline-none focus:border-[#111315]"
           />
 
           <button
             type="submit"
             disabled={creating || !newLimit}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#272B30] disabled:opacity-50 text-white text-xs font-semibold transition cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
-            Salvar Meta
+            <Plus className="w-3.5 h-3.5" />
+            Adicionar limite
           </button>
         </div>
       </form>
 
-      {/* Savings Simulator Banner */}
-      <div className="glass-panel rounded-2xl p-6 bg-gradient-to-r from-emerald-500/10 via-slate-900/90 to-violet-500/10 border-emerald-500/20">
+      {/* Savings Simulator */}
+      <div className="surface-card rounded-xl p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-1.5 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 uppercase tracking-wider">
-              <PiggyBank className="w-4 h-4" />
-              Simulador de Economia Inteligente
-            </div>
-            <h3 className="text-xl font-bold text-white">
-              Quanto você acumularia cortando {cutPercent}% das despesas?
+          <div className="space-y-2 max-w-xl flex-1">
+            <h3 className="text-[15px] font-semibold text-[#111315]">
+              Simulador de redução de despesas ({cutPercent}%)
             </h3>
-            <p className="text-sm text-slate-400">
-              Arraste o controle para simular metas de redução mensal e visualizar o impacto anual com base nos seus gastos reais.
+            <p className="text-xs text-[#6B7078]">
+              Ajuste o percentual abaixo para estimar o valor acumulado no mês e em 12 meses.
             </p>
-            <div className="pt-2 flex items-center gap-4">
-              <Sliders className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="pt-1 flex items-center gap-4">
               <input
                 type="range"
                 min={5}
@@ -125,24 +120,24 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
                 step={1}
                 value={cutPercent}
                 onChange={(e) => setCutPercent(Number(e.target.value))}
-                className="w-full accent-emerald-400 cursor-pointer"
+                className="w-full accent-[#111315] cursor-pointer"
               />
-              <span className="text-sm font-bold text-emerald-300 tabular-nums w-12 text-right">
+              <span className="text-sm font-semibold text-[#111315] tabular-nums w-10 text-right">
                 {cutPercent}%
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 shrink-0">
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 px-5 py-4">
-              <span className="text-xs text-slate-400 block">Economia Mensal</span>
-              <span className="text-2xl font-bold text-emerald-400 tabular-nums">
+            <div className="rounded-lg bg-[#F7F7F5] border border-[#E6E6E2] px-4 py-3">
+              <span className="text-[11px] text-[#6B7078] block">Por mês</span>
+              <span className="text-lg font-bold text-[#157F4B] tabular-nums">
                 {formatBRL(variableSavingsMonthly)}
               </span>
             </div>
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 px-5 py-4">
-              <span className="text-xs text-slate-400 block">Projeção em 12 Meses</span>
-              <span className="text-2xl font-bold text-violet-300 tabular-nums">
+            <div className="rounded-lg bg-[#F7F7F5] border border-[#E6E6E2] px-4 py-3">
+              <span className="text-[11px] text-[#6B7078] block">Em 12 meses</span>
+              <span className="text-lg font-bold text-[#111315] tabular-nums">
                 {formatBRL(variableSavingsYearly)}
               </span>
             </div>
@@ -152,10 +147,10 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
 
       {/* Category Budgets Grid */}
       {summary.budgetStatuses.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-white">Nenhum orçamento cadastrado ainda</p>
-          <p className="text-xs text-slate-400">
-            Use o formulário acima para definir seus limites mensais por categoria e acompanhar o progresso em tempo real.
+        <div className="surface-card rounded-xl p-10 text-center space-y-1.5">
+          <p className="text-sm font-semibold text-[#111315]">Nenhum orçamento definido</p>
+          <p className="text-xs text-[#6B7078]">
+            Adicione um limite acima para acompanhar o percentual utilizado em cada categoria.
           </p>
         </div>
       ) : (
@@ -164,47 +159,45 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
             const val = editingLimits[b.category] ?? String(b.monthlyLimit);
             const barColor =
               b.status === 'EXCEEDED'
-                ? '#f43f5e'
+                ? '#C83E3E'
                 : b.status === 'WARNING'
-                ? '#f59e0b'
-                : '#10b981';
+                ? '#C98A2B'
+                : '#157F4B';
 
             return (
-              <div key={b.category} className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div
+                key={b.category}
+                className="surface-card surface-card-hover rounded-xl p-5 flex flex-col justify-between gap-4"
+              >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
                       <span
-                        className="w-3 h-3 rounded-full"
+                        className="w-2.5 h-2.5 rounded-full"
                         style={{ backgroundColor: getCategoryColor(b.category) }}
                       />
-                      <h4 className="font-semibold text-white">{b.category}</h4>
+                      <h4 className="text-sm font-semibold text-[#111315]">{b.category}</h4>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
                           b.status === 'EXCEEDED'
-                            ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                            ? 'bg-[#FEF2F2] text-[#C83E3E]'
                             : b.status === 'WARNING'
-                            ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                            : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                            ? 'bg-[#FFFBEB] text-[#B45309]'
+                            : 'bg-[#ECFDF3] text-[#157F4B]'
                         }`}
                       >
-                        {b.status === 'OK' ? (
-                          <CheckCircle2 className="w-3 h-3" />
-                        ) : (
-                          <AlertTriangle className="w-3 h-3" />
-                        )}
                         {b.status === 'EXCEEDED'
                           ? 'Excedido'
                           : b.status === 'WARNING'
                           ? 'Atenção'
-                          : 'No limite'}
+                          : 'Dentro do limite'}
                       </span>
                       <button
                         onClick={() => handleDeleteBudget(b.id)}
                         title="Remover orçamento"
-                        className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                        className="p-1 rounded-md text-[#8A8F98] hover:text-[#C83E3E] hover:bg-[#FEF2F2] transition cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -212,15 +205,15 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
                   </div>
 
                   <div className="flex items-baseline justify-between text-sm mb-2">
-                    <span className="font-bold text-white tabular-nums">
+                    <span className="font-bold text-[#111315] tabular-nums">
                       {formatBRL(b.spent)}
                     </span>
-                    <span className="text-xs text-slate-400 tabular-nums">
+                    <span className="text-xs text-[#6B7078] tabular-nums">
                       de {formatBRL(b.monthlyLimit)} ({b.usagePercent.toFixed(0)}%)
                     </span>
                   </div>
 
-                  <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-2 rounded-full bg-[#EFEFEB] overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -230,15 +223,15 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
                     />
                   </div>
 
-                  <p className="text-xs text-slate-400 mt-2 tabular-nums">
+                  <p className="text-xs text-[#6B7078] mt-2 tabular-nums">
                     {b.remaining >= 0
                       ? `Disponível: ${formatBRL(b.remaining)}`
-                      : `Acima do teto em ${formatBRL(Math.abs(b.remaining))}`}
+                      : `Excedido em ${formatBRL(Math.abs(b.remaining))}`}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-3 border-t border-slate-800/80">
-                  <label className="text-xs text-slate-400 shrink-0">Limite R$</label>
+                <div className="flex items-center gap-2 pt-3 border-t border-[#F0F0EC]">
+                  <label className="text-xs text-[#6B7078] shrink-0">Limite</label>
                   <input
                     type="number"
                     step="50"
@@ -247,12 +240,12 @@ export function BudgetsView({ summary, onBudgetUpdated }: Props) {
                     onChange={(e) =>
                       setEditingLimits((prev) => ({ ...prev, [b.category]: e.target.value }))
                     }
-                    className="flex-1 rounded-xl bg-slate-900 border border-slate-800 px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                    className="flex-1 rounded-lg bg-[#F7F7F5] border border-[#E2E2DC] px-2.5 py-1.5 text-xs text-[#111315] tabular-nums focus:bg-white focus:outline-none focus:border-[#111315]"
                   />
                   <button
                     onClick={() => handleSave(b)}
                     disabled={savingCat === b.category}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-semibold text-slate-200 transition"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-[#111315] hover:text-white border border-[#DCDCD6] text-xs font-medium text-[#111315] transition cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" />
                     Salvar
